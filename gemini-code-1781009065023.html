@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二房東投報率與回本期精算系統</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans TC', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; }
+        /* 隱藏數字輸入框自帶的上下箭頭 */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        /* 自訂左側邊框強調色 */
+        .section-card { border-left: 6px solid; }
+        .border-blue { border-left-color: #3b82f6; }
+        .border-emerald { border-left-color: #10b981; }
+        .border-amber { border-left-color: #f59e0b; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased font-sans flex flex-col min-h-screen">
+
+    <header class="bg-slate-900 text-white py-10 px-6 shadow-md">
+        <div class="max-w-5xl mx-auto">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 text-blue-400 text-sm font-bold mb-3 border border-slate-700">
+                <i class="fa-solid fa-chart-line"></i> 財務評估階段
+            </div>
+            <h1 class="text-3xl md:text-4xl font-black tracking-tight leading-tight">投報率與回本期雙軌精算系統</h1>
+            <p class="text-slate-300 text-base mt-2 font-medium">
+                算出一套完美無瑕的樂觀回本月數，同時也要算出預留一個月空窗期的保守回本月數。<br>
+                在最壞的情況下依然能有 20% 以上的投報率，這個房源就值得拿。
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 md:px-6 py-8 flex-grow w-full space-y-8">
+
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 section-card border-blue overflow-hidden">
+            <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center gap-3">
+                <i class="fa-solid fa-keyboard text-blue-500 text-xl"></i>
+                <h2 class="text-xl font-bold text-slate-800">一、輸入物件財務參數</h2>
+            </div>
+            
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <div class="space-y-2">
+                        <label class="block text-sm font-bold text-slate-700">每月大租金 (給屋主的成本)</label>
+                        <div class="flex items-center bg-white border border-slate-300 rounded-lg overflow-hidden focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 transition-all shadow-sm">
+                            <span class="bg-slate-100 text-slate-500 px-4 py-3 text-base font-bold border-r border-slate-300">$</span>
+                            <input type="number" id="in-base-rent" class="calc-input w-full p-3 text-lg font-bold text-slate-700 focus:outline-none" value="38000" step="1000">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-sm font-bold text-slate-700">預估末端總租金 (100%滿租狀態)</label>
+                        <div class="flex items-center bg-white border border-slate-300 rounded-lg overflow-hidden focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 transition-all shadow-sm">
+                            <span class="bg-slate-100 text-slate-500 px-4 py-3 text-base font-bold border-r border-slate-300">$</span>
+                            <input type="number" id="in-end-rent" class="calc-input w-full p-3 text-lg font-bold text-slate-700 focus:outline-none" value="59200" step="100">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-sm font-bold text-slate-700">每月固定雜費 (網路、垃圾代收等)</label>
+                        <div class="flex items-center bg-white border border-slate-300 rounded-lg overflow-hidden focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 transition-all shadow-sm">
+                            <span class="bg-slate-100 text-slate-500 px-4 py-3 text-base font-bold border-r border-slate-300">$</span>
+                            <input type="number" id="in-expense" class="calc-input w-full p-3 text-lg font-bold text-slate-700 focus:outline-none" value="2000" step="100">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-sm font-bold text-slate-700">裝修與設備投資總成本</label>
+                        <div class="flex items-center bg-white border border-slate-300 rounded-lg overflow-hidden focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 transition-all shadow-sm">
+                            <span class="bg-slate-100 text-slate-500 px-4 py-3 text-base font-bold border-r border-slate-300">$</span>
+                            <input type="number" id="in-renovation" class="calc-input w-full p-3 text-lg font-bold text-slate-700 focus:outline-none" value="380000" step="10000">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 section-card border-emerald overflow-hidden flex flex-col">
+                <div class="bg-emerald-50 px-6 py-4 border-b border-emerald-100 flex items-center gap-3">
+                    <i class="fa-solid fa-face-smile text-emerald-500 text-xl"></i>
+                    <h2 class="text-xl font-black text-emerald-800">樂觀模式 (12個月滿租)</h2>
+                </div>
+                <div class="p-6 flex-grow flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                            <span class="text-slate-500 font-medium">每個月價差 (扣除大租金)</span>
+                            <span class="font-bold text-slate-700" id="opt-margin">$0</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                            <span class="text-slate-500 font-medium">每個月實收 (扣除雜費)</span>
+                            <span class="font-bold text-emerald-600 text-lg" id="opt-net">$0</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                            <span class="text-slate-500 font-medium">五年整體獲利 (扣除裝修)</span>
+                            <span class="font-bold text-slate-700" id="opt-profit">$0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-emerald-50 rounded-xl p-5 border border-emerald-200 mt-auto">
+                        <div class="grid grid-cols-2 gap-4 text-center">
+                            <div>
+                                <span class="block text-emerald-800 text-xs font-bold mb-1">預估回本期</span>
+                                <div class="text-3xl font-black text-emerald-600 font-mono"><span id="opt-payback">0.0</span><span class="text-sm ml-1 text-emerald-700">個月</span></div>
+                            </div>
+                            <div class="border-l border-emerald-200">
+                                <span class="block text-emerald-800 text-xs font-bold mb-1">年化投報率 (ROI)</span>
+                                <div class="text-3xl font-black text-emerald-600 font-mono"><span id="opt-roi">0.0</span><span class="text-sm ml-1 text-emerald-700">%</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 section-card border-amber overflow-hidden flex flex-col">
+                <div class="bg-amber-50 px-6 py-4 border-b border-amber-100 flex items-center gap-3">
+                    <i class="fa-solid fa-umbrella text-amber-500 text-xl"></i>
+                    <h2 class="text-xl font-black text-amber-800">保守模式 (每年空房1個月)</h2>
+                </div>
+                <div class="p-6 flex-grow flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                            <span class="text-slate-500 font-medium text-sm flex items-center">
+                                平攤後末端租金 <i class="fa-solid fa-circle-info ml-1 text-slate-400" title="滿租租金 × 11 ÷ 12"></i>
+                            </span>
+                            <span class="font-bold text-slate-700" id="con-adj-rent">$0</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                            <span class="text-slate-500 font-medium">每個月實收 (平攤後)</span>
+                            <span class="font-bold text-amber-600 text-lg" id="con-net">$0</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                            <span class="text-slate-500 font-medium">五年整體獲利 (扣除裝修)</span>
+                            <span class="font-bold text-slate-700" id="con-profit">$0</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 rounded-xl p-5 border border-amber-200 mt-auto">
+                        <div class="grid grid-cols-2 gap-4 text-center">
+                            <div>
+                                <span class="block text-amber-800 text-xs font-bold mb-1">保守回本期</span>
+                                <div class="text-3xl font-black text-amber-600 font-mono"><span id="con-payback">0.0</span><span class="text-sm ml-1 text-amber-700">個月</span></div>
+                            </div>
+                            <div class="border-l border-amber-200">
+                                <span class="block text-amber-800 text-xs font-bold mb-1">保底年化投報率</span>
+                                <div class="text-3xl font-black text-amber-600 font-mono"><span id="con-roi">0.0</span><span class="text-sm ml-1 text-amber-700">%</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+    </main>
+
+    <script>
+        function calculateROI() {
+            // 取得輸入值
+            const baseRent = parseFloat(document.getElementById('in-base-rent').value) || 0;
+            const endRent = parseFloat(document.getElementById('in-end-rent').value) || 0;
+            const expense = parseFloat(document.getElementById('in-expense').value) || 0;
+            const renovation = parseFloat(document.getElementById('in-renovation').value) || 0;
+
+            // ================= 樂觀模式 (100%滿租) =================
+            const optMargin = endRent - baseRent;
+            const optNet = optMargin - expense;
+            const optProfit = (optNet * 60) - renovation;
+            
+            let optPayback = 0;
+            if (optNet > 0) { optPayback = renovation / optNet; }
+            
+            let optROI = 0;
+            if (renovation > 0) { optROI = (optProfit / renovation) / 5 * 100; }
+
+            // ================= 保守模式 (空房1個月) =================
+            // 末端租金算11個月平攤到12個月
+            const conAdjRent = Math.round((endRent * 11) / 12); 
+            const conNet = conAdjRent - baseRent - expense;
+            const conProfit = (conNet * 60) - renovation;
+
+            let conPayback = 0;
+            if (conNet > 0) { conPayback = renovation / conNet; }
+            
+            let conROI = 0;
+            if (renovation > 0) { conROI = (conProfit / renovation) / 5 * 100; }
+
+            // ================= 更新 UI 畫面 =================
+            // 格式化函數 (加千位號)
+            const formatCurrency = (num) => '$' + Math.round(num).toLocaleString();
+
+            // 樂觀區塊更新
+            document.getElementById('opt-margin').textContent = formatCurrency(optMargin);
+            document.getElementById('opt-net').textContent = formatCurrency(optNet);
+            document.getElementById('opt-profit').textContent = formatCurrency(optProfit);
+            document.getElementById('opt-payback').textContent = optNet > 0 ? optPayback.toFixed(1) : "無限";
+            document.getElementById('opt-roi').textContent = optROI.toFixed(1);
+
+            // 保守區塊更新
+            document.getElementById('con-adj-rent').textContent = formatCurrency(conAdjRent);
+            document.getElementById('con-net').textContent = formatCurrency(conNet);
+            document.getElementById('con-profit').textContent = formatCurrency(conProfit);
+            document.getElementById('con-payback').textContent = conNet > 0 ? conPayback.toFixed(1) : "無限";
+            document.getElementById('con-roi').textContent = conROI.toFixed(1);
+        }
+
+        // 綁定所有輸入框的變更事件
+        document.querySelectorAll('.calc-input').forEach(el => {
+            el.addEventListener('input', calculateROI);
+        });
+
+        // 頁面載入時先執行一次初始計算
+        calculateROI();
+    </script>
+</body>
+</html>
